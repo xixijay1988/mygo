@@ -1243,3 +1243,27 @@ func describeWindow(hwnd, other uintptr) string {
 	}
 	return fmt.Sprintf("another process's (%d, %s)", pid, class)
 }
+
+// TestThumbBarProbe (scratch) asks the shell whether the window's taskbar
+// button has the toolbar: ThumbBarUpdateButtons, then, if that fails,
+// ThumbBarAddButtons. Call on the main thread.
+func TestThumbBarProbe(hwnd uintptr) string {
+	w := theBackend.windows[hwnd]
+	if w == nil {
+		return "no window"
+	}
+	tl := w.b.taskbar()
+	icons, err := w.makeThumbIcons(w.thumb.buttons, nil)
+	if err != nil {
+		return err.Error()
+	}
+	defer destroyIcons(icons)
+	up := w.sendThumbButtons(tl, tbThumbBarUpdateButtons, icons)
+	add := error(nil)
+	if up != nil {
+		add = w.sendThumbButtons(tl, tbThumbBarAddButtons, icons)
+	}
+	r := fmt.Sprintf("taskbarButton %v skip %v live %v update %v add %v", w.taskbarButton, w.skipTaskbar, w.thumb.live, up, add)
+	w.thumb.live = up == nil || add == nil
+	return r
+}
