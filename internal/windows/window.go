@@ -636,6 +636,7 @@ func (w *window) syncWebViewEnabled() {
 // message handles a window message; ok false lets DefWindowProc run.
 func (w *window) message(m uint32, wp, lp uintptr) (uintptr, bool) {
 	if m == w.b.taskbarButtonCreated && m != 0 {
+		log.Printf("mygo debug: TaskbarButtonCreated hwnd %#x skip %v live %v buttons %d", w.hwnd, w.skipTaskbar, w.thumb.live, len(w.thumb.buttons))
 		w.taskbarButton = true
 		w.applyTaskbar()
 		return 0, true

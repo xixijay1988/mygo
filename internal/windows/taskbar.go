@@ -3,6 +3,7 @@
 package windows
 
 import (
+	"log"
 	"math"
 	"strings"
 	"unsafe"
@@ -113,13 +114,15 @@ func (w *window) SetSkipTaskbar(v bool) {
 		return
 	}
 	if v {
-		comCall(tl, tbDeleteTab, w.hwnd)
+		hr := comCall(tl, tbDeleteTab, w.hwnd)
+		log.Printf("mygo debug: DeleteTab hwnd %#x hr %#x", w.hwnd, uint32(hr))
 		// The button is gone, and with it the toolbar: a new one gets
 		// both again on TaskbarButtonCreated.
 		w.taskbarButton, w.thumb.live = false, false
 		return
 	}
-	comCall(tl, tbAddTab, w.hwnd)
+	hr := comCall(tl, tbAddTab, w.hwnd)
+	log.Printf("mygo debug: AddTab hwnd %#x hr %#x", w.hwnd, uint32(hr))
 	w.applyProgress(tl)
 }
 

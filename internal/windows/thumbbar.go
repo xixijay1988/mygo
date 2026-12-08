@@ -6,6 +6,7 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
+	"log"
 	"slices"
 	"unicode/utf16"
 	"unsafe"
@@ -159,7 +160,9 @@ func (w *window) applyThumbBar() {
 		return
 	}
 	defer destroyIcons(icons)
-	w.thumb.live = w.sendThumbButtons(tl, tbThumbBarAddButtons, icons) == nil
+	err = w.sendThumbButtons(tl, tbThumbBarAddButtons, icons)
+	log.Printf("mygo debug: applyThumbBar hwnd %#x err %v", w.hwnd, err)
+	w.thumb.live = err == nil
 }
 
 // sendThumbButtons builds the THUMBBUTTON array from w.thumb.buttons and
